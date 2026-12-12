@@ -1,5 +1,7 @@
 # How many dinosaurs are still in the ground? Scoring the 2006 forecast, 20 years on
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25133724.svg)](https://doi.org/10.5281/zenodo.25133724)
+
 In 2006, Wang & Dodson ([PNAS 103:13601](https://doi.org/10.1073/pnas.0606028103)) counted 527 valid non-avian dinosaur genera. They estimated about 1,844 genera in total (29% known) and forecast the pace of discovery. This repository scores that forecast against what was actually named from 2006 to 2025, using the Paleobiology Database (PBDB), and re-runs the same class of estimator on today's data.
 
 **Result (pre-registered tests, [FREEZE.txt](FREEZE.txt); changes in [DEVIATIONS.md](DEVIATIONS.md)):**
@@ -61,3 +63,7 @@ Outputs: `results/results.json`, `results/estimates_by_cut.csv`, `results/total_
 - **How it was made:** AI agents (Claude) did the analysis; I directed it.
 
 License: text, figures and derived data CC-BY-4.0 ([LICENSE](LICENSE)); code in `src/` MIT ([LICENSE-code](LICENSE-code)).
+
+## Cite
+
+Pinho, R. (2026). *How many dinosaurs are still in the ground? Scoring the 2006 Wang & Dodson discovery forecast, 20 years on* (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25133724 (all versions: https://doi.org/10.5281/zenodo.25133721)

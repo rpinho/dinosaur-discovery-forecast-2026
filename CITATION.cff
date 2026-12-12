@@ -19,6 +19,7 @@ type: dataset
 repository-code: "https://github.com/rpinho/dinosaur-discovery-forecast-2026"
 date-released: "2026-12-12"
 version: "1.0.0"
+doi: "10.5281/zenodo.25133724"
 authors:
   - family-names: Pinho
     given-names: Ricardo
