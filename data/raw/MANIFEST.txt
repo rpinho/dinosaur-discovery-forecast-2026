@@ -1,0 +1,6 @@
+pulled 2026-12-12T18:03:49Z
+taxa_dinosauria_genus.json https://paleobiodb.org/data1.2/taxa/list.json?base_name=Dinosauria&rank=genus&taxon_status=all&show=attr,class,parent,crmod,app
+taxa_avialae_subtree.json https://paleobiodb.org/data1.2/taxa/list.json?base_name=Avialae&taxon_status=all
+taxa_aves_subtree.json https://paleobiodb.org/data1.2/taxa/list.json?base_name=Aves&taxon_status=all
+occs_dinosauria_genus.json https://paleobiodb.org/data1.2/occs/list.json?base_name=Dinosauria&taxon_reso=genus&show=refattr,class,crmod
+taxa_silesauridae_subtree.json https://paleobiodb.org/data1.2/taxa/list.json?base_name=Silesauridae&taxon_status=all (added 2026-12-12T18:19:38Z, post-hoc sensitivity)

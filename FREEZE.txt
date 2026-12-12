@@ -1,0 +1,105 @@
+FREEZE — dino_forecast_1212
+Frozen 2026-12-12, before any genus count by year, any estimator value or any forecast score was computed.
+What I had seen at freeze time: the PBDB API field layout (two example records each from taxa/list and
+occs/list, used to learn field names) and the text of Wang & Dodson (2006). No counts, no years, no totals.
+Any change after this commit is logged in DEVIATIONS.md with its reason.
+
+QUESTION
+In 2006 Wang & Dodson (PNAS 103:13601, "WD06") counted 527 valid non-avian dinosaur genera (literature
+to May 2006), estimated 1,844 discoverable genera in total (29% known) with an abundance-based coverage
+estimator, and fitted two logistic discovery curves with that asymptote. Twenty years on:
+ Q1. How many genera were actually named 2006-2025, against what WD06's curves forecast?
+ Q2. Using the same kind of estimator on today's data, how many genera are there in total, and is 1,844
+     still a credible total?
+ Q3. Would the WD06 procedure, applied in 1990, have forecast 1990-2005 correctly (hindcast)?
+
+WD06 FORECASTS BEING SCORED (taken verbatim from the paper, PMC1564218)
+ Curve form: y(x) = 1844 / (1 + exp(-[b0 + b1 (x - b2)])), x = calendar year, y = cumulative known genera.
+ U (unweighted LS, Fig 3a): b0 = 0.23,  b1 = 0.024, b2 = 2066.  Stated: 50% by 2056, 75% by 2102, 90% by 2148.
+ W (weighted LS, Fig 3b):   b0 = -1.05, b1 = 0.034, b2 = 2006.  Stated: 50% by 2037, 75% by 2069, 90% by 2102.
+ R (text): "1,133 additional genera ... in less than a century or ~12 genera per year".
+ Predicted increment for genera named 2006-2025 inclusive: I_pred = y(2025) - y(2005) for U and W; 20 x 12 = 240 for R.
+ (Because both curves sit below 527 at 2006, increments, not levels, are the primary score. Levels
+ y(2025) vs actual are reported as secondary.) The PRIMARY forecast is W (the curve whose 90% year matches
+ the ~12/yr sentence and which WD06 weighted toward recent years); U and R are reported alongside.
+
+DATA (Paleobiology Database API v1.2, pulled once, raw responses saved with SHA-256 in data/raw/)
+ Taxa:  taxa/list.json?base_name=Dinosauria&rank=genus&taxon_status=all&show=attr,class,parent,crmod,app
+        (all genus-rank names in Dinosauria, any status), plus the subtree IDs of Avialae and Aves.
+ Occurrences: occs/list.json?base_name=Dinosauria&taxon_reso=genus&show=refattr,class,crmod
+        (occurrences resolved at least to genus, with reference publication year 'pby').
+ Pull date and URLs recorded in data/raw/MANIFEST.txt.
+
+GENUS SETS
+ Naming year = the 4-digit year in the PBDB attribution 'att' (parentheses stripped). Names with no
+ parseable year are dropped and counted.
+ V (PRIMARY): rank genus, accepted (no 'tdf' difference field, i.e. currently valid), not an ichnotaxon or
+   form taxon (flag 'flg' contains neither I nor F), NOT inside Avialae (so non-avian; Archaeopteryx and all
+   birds excluded).
+ V_aves (sensitivity): as V but excluding only the Aves subtree (keeps non-Aves avialans).
+ N_all (sensitivity, "names coined"): every genus-rank name in Dinosauria minus Avialae, minus ichno/form,
+   whatever its current status (synonyms, nomina dubia, replaced names), counted by naming year. This
+   brackets the hindsight problem: V uses TODAY's validity, so a 2006 genus later sunk is missing from V
+   and a genus valid today may have been doubted in 2006.
+ Cuts: a cut at year Y means naming year <= Y.
+   2006 cut = Y 2005 (primary; WD06 literature ran to May 2006). Y 2006 reported as bracket.
+   1990 cut = Y 1989.  Today = Y 2025 (last complete year). 2026 to date reported descriptively only.
+
+ABUNDANCE UNIT (proxy for WD06's "individuals per genus", which PBDB does not hold)
+ For genus g in V named <= Y: a_g(Y) = number of PBDB occurrences assigned to g (accepted genus) whose
+ reference publication year pby <= Y, floored at 1 (a genus named by Y exists in the literature by Y).
+ Secondary unit: distinct collections (cid) instead of occurrences, same rule.
+ This is a stated departure from WD06 and a reason the 2006 total may not reproduce exactly.
+
+ESTIMATORS (whole Mesozoic, one assemblage of genera; rare cutoff k = 10, as WD06)
+ f_i = number of genera with abundance i. S_obs = genera in the set. S_rare = genera with a <= 10,
+ S_abund = genera with a > 10, n_rare = sum_{i<=10} i f_i, C = 1 - f1/n_rare,
+ g2 = max[ (S_rare/C) * sum_{i<=10} i(i-1) f_i / (n_rare (n_rare - 1)) - 1 , 0 ].
+ ACE  (Chao & Lee 1992):              S_abund + S_rare/C + (f1/C) g2.
+ WD   (ACE-1, the "variant for highly heterogeneous abundances" WD06 used):
+       g2t = max[ g2 * (1 + (1 - C) * sum_{i<=10} i(i-1) f_i / (n_rare (n_rare - C))) , 0 ];
+       WD = S_abund + S_rare/C + (f1/C) g2t.
+ Chao1 (bias-corrected): S_obs + f1 (f1 - 1) / (2 (f2 + 1)); 95% CI by Chao's (1987) log-normal method.
+ ACE and WD intervals: 200-replicate bootstrap in the Chao et al. (2014, iNEXT) style (augment the
+ assemblage with f0_hat = Chao1 - S_obs undetected genera sharing the coverage deficit 1 - C_hat,
+ multinomial resample of n, re-estimate), 2.5-97.5 percentiles. Seed 20061212.
+ If C = 0 the estimate is reported as undefined, never patched.
+
+TESTS
+ T1 (forecast vs actual, PRIMARY). A = number of V genera named 2006-2025. Score ratio Rat = A / I_pred.
+   Verdict bars (frozen):  0.75 <= Rat <= 1.25  "on track";  Rat > 1.25 "discovery outran the forecast";
+   Rat < 0.75 "discovery fell behind". Computed for W (primary), U and R. Same with N_all as sensitivity.
+ T2 (is 1,844 still credible?). WD, ACE, Chao1 at Y 2025 (occurrence unit; collection unit secondary).
+   "1,844 rejected as too low" if the lower 95% bound of the WD estimate exceeds 1,844, or if
+   N_V(2025) itself exceeds 1,844. "1,844 rejected as too high" if WD's upper bound is below 1,844.
+   Also the headline fraction known = N_V(2025) / WD(2025), against WD06's 29%.
+ T3 (estimator stability across cuts). WD, ACE, Chao1 at every 5-year cut 1950..2025 plus 2005 and 1989.
+   Metric: S(2025)/S(2005). If >= 1.5, the estimator's 2006-era total was an underestimate by its own
+   later standard (it tracks effort rather than converging).
+ T4 (re-forecast). Refit WD06's logistic, with asymptote fixed at our WD(2025), to cumulative N_V(x)
+   for x = 1824..2025: (i) unweighted least squares; (ii) weighted with w_x = x - 1823 (WD06 do not
+   publish their weights; this linear-in-time weighting is our stand-in). Report years for 50/75/90%.
+   Baseline: constant rate = mean genera/yr over 2016-2025, extrapolated.
+
+CONTROLS (run before T1-T4 are read)
+ C0 synthetic (code check). True assemblage of 2,000 genera, log-normal abundances (sigma 1.5 and 2.5),
+   sampled to 3,000 and 15,000 occurrences, 50 replicates each. PASS if median Chao1 and median ACE are
+   within 20% of 2,000 in the 15,000 case. (The 3,000 case is reported to show under-estimation.)
+ C1 reproduce 2006. (a) N_V(2005) within +-15% of 527 (448..606) -> PASS. (b) mean genera/yr 1990-2005
+   in V within +-25% of WD06's 14.8 -> PASS. (c) WD(2005) within a factor 1.5 of 1,844 (1,229..2,766) -> PASS.
+   (d) Descriptive: our T4-style fit at the 2005 cut with asymptote 1,844 -> 50/75/90% years vs 2037/2069/2102.
+ C2 hindcast 1990. Apply the full WD06 procedure at Y 1989: WD(1989) as asymptote, logistic fits (i) and
+   (ii) to 1824..1989, predict genera named 1990-2005; also the naive 1980-1989 mean rate. Actual =
+   N_V named 1990-2005. Hindcast skill: Rat90 within 0.75..1.25 = "the method had skill in 1990".
+   This is a measurement, not a pass/fail gate; both outcomes are reported.
+ If C0 fails, the code is fixed before anything else is read. If C1 (a) or (c) fails, every result is
+ labelled "failed-validation" in the README and the reason is given; results are still reported.
+
+PRE-REGISTERED PREDICTIONS (my priors, written before data)
+ P1. T1: discovery outran forecast W (Rat > 1.25).
+ P2. T2: WD(2025) is at least 1.25 x 1,844 (i.e. >= 2,305).
+ P3. T3: S(2025)/S(2005) >= 1.5 for WD.
+ P4. C2: the 1990 hindcast under-forecast 1990-2005 (Rat90 > 1.25).
+ P5. C1(a) passes.
+
+COMPUTE: nice 15, single process, < 1 GB.

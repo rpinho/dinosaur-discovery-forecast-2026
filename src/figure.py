@@ -1,0 +1,20 @@
+"""Figure: named genera vs WD06 forecasts, and the estimator's total by cut."""
+import json, numpy as np, pandas as pd, matplotlib
+matplotlib.use("Agg"); import matplotlib.pyplot as plt
+py = pd.read_csv("results/genera_per_year.csv"); est = pd.read_csv("results/estimates_by_cut.csv")
+est = est[est.unit == "occ"]; r = json.load(open("results/results.json"))
+wd = lambda x, b0, b1, b2: 1844 / (1 + np.exp(-(b0 + b1 * (x - b2))))
+fig, ax = plt.subplots(figsize=(8, 5), dpi=150)
+ax.plot(py.year, py.cum_V, color="k", lw=2, label="Valid non-avian genera named (PBDB)")
+x = np.arange(2005, 2051)
+off = 593 - wd(2005, -1.05, 0.034, 2006)
+ax.plot(x, wd(x, -1.05, 0.034, 2006) + off, color="C1", ls="--", label="2006 forecast W (Wang & Dodson), from 2005 level")
+off = 593 - wd(2005, 0.23, 0.024, 2066)
+ax.plot(x, wd(x, 0.23, 0.024, 2066) + off, color="C0", ls=":", label="2006 forecast U, from 2005 level")
+ax.fill_between(est.Y, est.Chao1, est.WD, color="C3", alpha=0.18, lw=0)
+ax.plot(est.Y, est.WD, "-", color="C3", lw=1.2, label="Estimated total with data up to that year (top: ACE-1, bottom: Chao1)")
+ax.plot(est.Y, est.Chao1, "-", color="C3", lw=1.2)
+ax.axhline(1844, color="grey", lw=1); ax.text(1952, 1880, "2006 estimate of the total: 1,844", color="grey", fontsize=8)
+ax.set_xlim(1950, 2050); ax.set_ylim(0, 5800); ax.set_xlabel("Year"); ax.set_ylabel("Dinosaur genera")
+ax.legend(fontsize=8, loc="upper left", frameon=False); ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout(); fig.savefig("figures/forecast_vs_actual.png")

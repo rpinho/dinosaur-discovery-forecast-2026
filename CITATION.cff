@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this analysis, please cite it as below, and credit the Paleobiology Database for the data and Wang & Dodson (2006) for the forecast."
+title: "How many dinosaurs are still in the ground? Scoring the 2006 Wang & Dodson discovery forecast, 20 years on"
+abstract: >-
+  Pre-registered scoring of the dinosaur discovery forecast of Wang & Dodson
+  (2006, PNAS) against the Paleobiology Database. 703 valid non-avian genera
+  were named in 2006-2025 against 272 forecast by their preferred curve
+  (2.58x; 2.3-2.6x across fair scoring choices, 1.4-1.8x by levels). 1,296
+  genera are named; at the current 35.7 per year the count passes their
+  total of 1,844 around 2040. Re-running their estimator (ACE-1) and its
+  relatives on today's data gives 3,070-7,000 depending on estimator and
+  abundance unit, rising with every re-run; with matured abundances the same
+  estimator falls below counts already observed, so the total is not
+  identifiable from these data. A 1990 hindcast of the same procedure
+  under-forecast 1990-2005 by 4x. Produced by AI agents under the author's
+  direction and checked by blind clean-room AI referees (two rounds). Not
+  peer-reviewed.
+type: dataset
+repository-code: "https://github.com/rpinho/dinosaur-discovery-forecast-2026"
+date-released: "2026-12-12"
+version: "1.0.0"
+authors:
+  - family-names: Pinho
+    given-names: Ricardo
+    orcid: "https://orcid.org/0009-0006-2744-2599"
+license: CC-BY-4.0
+keywords:
+  - dinosaurs
+  - palaeobiology
+  - biodiversity estimation
+  - forecast verification
+  - Paleobiology Database
+  - ACE
+  - Chao1

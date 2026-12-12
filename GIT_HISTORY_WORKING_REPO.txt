@@ -1,0 +1,7 @@
+383bd92 2026-12-12 13:34:56 -0500 Release form: analysis reads author-free derived tables; fetch_pbdb.py re-fetches and verifies the raw snapshot (results byte-identical)
+8b9f20a 2026-12-12 13:34:08 -0500 CITATION.cff
+f28d38e 2026-12-12 13:33:06 -0500 Ship the PNG figure only
+e701b40 2026-12-12 13:31:37 -0500 Referee R2 (ACCEPT_WITH_EDITS) edits N1-N7: maturation check, 1,844 wording, Tennant scope, nominal intervals, Nipponopelta, D5 date and WD06 equation
+c00047d 2026-12-12 13:20:51 -0500 Referee R1 (REVISE) fixes: ACE-1 corrected (D5), re-estimate reframed as a range, post-hoc sensitivities (D6), C0 extended, prior art, licences
+aa36226 2026-12-12 13:08:47 -0500 Analysis, controls (C0 FAIL disclosed, C1 PASS, C2 hindcast), tests T1-T4, figure, README, deviations D1-D4, prior art
+4b66eb3 2026-12-12 13:03:38 -0500 FREEZE: genus sets, estimators, forecast tests, controls and predictions before any data
